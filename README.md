@@ -1,9 +1,12 @@
 # Feliz Aniversário!!!
 
-O cartão conserva a saudação original e abre em perspectiva 3D. Três planos com dez discos dourados cada criam bokeh com paralaxe e brilho pulsante sobre ondas de luz sedosa.
+O bolo SVG da primeira versão voltou à cena com olhos que piscam, cobertura e confeitos animados, expressão de esforço ao assoprar, velas que reaparecem em sequência e chamas tremulantes. A saudação original, **Feliz Aniversário!!!**, entra letra por letra e recebe brilho pulsante.
 
-Use **Abrir cartão** para revelar a saudação. Cada clique ou toque solta confetes metálicos e faíscas em uma camada transparente de Canvas 2D, com impulso radial, gravidade, arrasto e rotação simulada. Com movimento reduzido, o cartão abre imediatamente e a explosão aparece como uma composição estática.
+O shader GLSL ES 3.00 desenha o bokeh dourado, as ondas de luz e a iluminação que diminui ao apagar as velas. O motor usa um quad WebGL2 com `TRIANGLE_STRIP`, DPR até 2, fallback Canvas 2D e os uniforms `uResolution`, `uTime`, `uPointer`, `uClick` e `uLit`. A camada de partículas acompanha o refresh da tela por `requestAnimationFrame`, com integração pelo tempo de cada frame. Abas ocultas pausam a renderização e a preferência de movimento reduzido mantém uma composição estática, com reações aos controles.
 
-Abra [index.html](./index.html) diretamente no navegador ou publique a raiz em uma hospedagem estática. O motor compila e liga GLSL ES 3.00 em WebGL2, desenha um quad com `TRIANGLE_STRIP` e passa `uResolution`, `uTime`, `uPointer` e `uClick`. As coordenadas do ponteiro e do disparo vão de 0 a 1 com origem no canto inferior esquerdo. O relógio de animação fornece o timestamp do clique.
+- Clique ou toque no céu para disparar fogos no ponto escolhido. Fogos automáticos também iluminam o fundo.
+- Clique ou toque nos balões para estourá-los. O próximo balão volta a subir.
+- Clique no bolo ou em **Assoprar as velas** para disparar confetes e serpentinas. Use **Reacender as velas** para repetir.
+- Use **Som festivo** para ativar ou silenciar os efeitos e a melodia sintetizados com Web Audio.
 
-A resolução acompanha o tamanho de exibição com DPR limitado a 2. O Canvas 2D mantém uma versão da cena quando o WebGL2 está indisponível. A aba oculta suspende a renderização e a preferência de movimento reduzido desativa a animação contínua.
+Abra [index.html](./index.html) em um navegador ou publique a raiz como site estático.
