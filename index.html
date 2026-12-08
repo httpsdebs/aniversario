@@ -2,145 +2,176 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100b25">
 <title>Feliz Aniversário!!!</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;600&amp;display=swap">
-<link rel="stylesheet" href="./style.css">
-<script defer src="./engine.js"></script>
-<script defer src="./candles.js"></script>
-<script defer src="./script.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&amp;family=Plus+Jakarta+Sans:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="./style.css?v=4">
+<script defer src="./engine.js?v=4"></script>
+<script defer src="./candles.js?v=4"></script>
+<script defer src="./script.js?v=4"></script>
 </head>
 <body>
-<div class="surface" id="atmosphere"><canvas aria-hidden="true"></canvas></div>
-<canvas class="overlay" id="fireworks" aria-hidden="true"></canvas>
+<div class="surface" id="atmosphere" aria-hidden="true"><canvas></canvas></div>
 <div id="balloons" role="group" aria-label="Balões para estourar"></div>
-<div class="bunting" id="bunting" aria-hidden="true"></div>
+<div id="bunting" aria-hidden="true"></div>
+<canvas id="fireworks" aria-hidden="true"></canvas>
 <main>
-  <section class="party" aria-labelledby="greeting">
-    <h1 id="greeting">Feliz Aniversário!!!</h1>
-    <button class="cake" id="cake" aria-label="Assoprar velas">
-      <svg class="birthday-button__cake" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 76.609 47.643">
+  <h1 id="greeting">Feliz Aniversário!!!</h1>
+  <div class="cake-stage" id="cake">
+    <svg viewBox="0 0 480 380" aria-hidden="true">
       <defs>
-        <g id="candle" transform="translate(-48.82 -137.74)">
-          <rect ry=".567" y="147.888" x="72.548" height="12.001" width="4.252" fill="#ececec"></rect>
-          <g class="candle__flame">
-            <path class="candle__flame-outer" d="M75.672 145.92c.608 1.207.086 2.224-.749 2.224s-1.512-.037-1.512-1.388.558-3.566 1.98-3.973c1.007-.288-.855.884.281 3.138z" fill="#f60"></path>
-            <path class="candle__flame-inner" d="M75.081 146.449c.41.51.266 1.043-.13 1.128-.394.084-.682-.228-.822-.866 0 0-.13-1.382.502-1.719.447-.238-.315.505.45 1.457z" fill="#ff0"></path>
-          </g>
-          <g style="display: none">
-            <path id="flame-outer" d="M73.676 145.92c-.609 1.207-.086 2.224.749 2.224s1.511-.037 1.511-1.388-.557-3.566-1.98-3.973c-1.006-.288.856.884-.28 3.138z" fill="#f60"></path>
-            <path id="flame-inner" d="M74.267 146.449c-.41.51-.266 1.043.129 1.128.395.084.683-.228.823-.866 0 0 .13-1.382-.502-1.719-.447-.238.315.505-.45 1.457z" fill="#ff0"></path>
-          </g>
-        </g>
-        <g id="candle-out" transform="translate(-48.82 -137.74)">
-          <rect ry=".567" y="147.888" x="72.548" height="12.001" width="4.252" fill="#ececec"></rect>
-          <path d="M74.7 148v-2.1" stroke="#46343b" stroke-width=".55"></path>
-        </g>
-        <clipPath id="face-clip">
-          <rect transform="translate(-48.82 -138.799)" width="63.5" height="26.458" x="55.374" y="159.984" ry="3.402"></rect>
-        </clipPath>
-        <clipPath id="sprinkle-clip">
-          <rect width="63.5" height="26.458" x="55.374" y="159.984" ry="3.402"></rect>
-        </clipPath>
-        <clipPath id="frosting-clip">
-          <path d="m 58.311339,159.19367 c -1.915439,0 -3.331523,2.04311 -3.986711,3.74446 -0.778328,2.02111 -0.761971,4.73695 0.529167,6.47582 0.861406,1.16012 2.614079,1.3182 4.033715,1.5875 1.321013,0.25059 2.689143,0 4.033714,0 1.344572,0 2.689143,0 4.033715,0 1.344572,0 2.689143,0 4.033715,0 1.344571,0 2.689143,0 4.033714,0 1.344572,0 2.689143,0 4.033715,0 1.344572,0 2.689143,0 4.033715,0 1.344572,0 2.689143,0 4.033715,0 1.344571,0 2.689143,0 4.033714,0 1.344572,0 2.689143,0 4.033715,0 1.344572,0 2.689143,0 4.033715,0 1.344573,0 2.689143,0 4.033713,0 1.34457,0 2.68915,0 4.03372,0 1.34457,0 2.68914,0 4.03371,0 1.34457,0 2.71271,0.25059 4.03372,0 1.41963,-0.2693 3.17231,-0.42738 4.03371,-1.5875 1.29114,-1.73887 1.3075,-4.45471 0.52917,-6.47582 -0.65519,-1.70135 -2.07128,-3.74446 -3.98672,-3.74446 z" style="fill:#ff0041;fill-opacity:0.53424659;fill-rule:nonzero;stroke:none;stroke-width:0.90433162;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"></path>
-        </clipPath>
-        <g id="sprinkles" transform="translate(63.93)">
-          <rect class="cake__sprinkle" transform="rotate(-44.064)" ry=".567" y="167.592" x="-91.837" height="1.228" width="3.307"></rect>
-          <rect class="cake__sprinkle" transform="rotate(127.01)" ry=".567" y="165.35" x="76.642" height="1.228" width="3.307"></rect>
-          <rect class="cake__sprinkle" transform="rotate(85.232)" width="3.307" height="1.228" x="182.37" y="3.842" ry=".567"></rect>
-          <rect class="cake__sprinkle" transform="rotate(136.794)" ry=".567" y="-137.013" x="122.349" height="1.228" width="3.307"></rect>
-          <rect class="cake__sprinkle" transform="rotate(-28.569)" width="3.307" height="1.228" x="-90.997" y="160.466" ry=".567"></rect>
-          <rect class="cake__sprinkle" transform="rotate(-134.37)" ry=".567" y="-124.272" x="-138.396" height="1.228" width="3.307"></rect>
-          <rect class="cake__sprinkle" transform="rotate(-37.152)" width="3.307" height="1.228" x="-101.107" y="155.28" ry=".567"></rect>
-          <rect class="cake__sprinkle" transform="rotate(-72.723)" ry=".567" y="77.322" x="-169.664" height="1.228" width="3.307"></rect>
-          <rect class="cake__sprinkle" transform="rotate(36.566)" width="3.307" height="1.228" x="124.338" y="135.065" ry=".567"></rect>
-          <rect class="cake__sprinkle" transform="rotate(-45)" ry=".567" y="150.009" x="-111.692" height="1.228" width="3.307"></rect>
-          <rect class="cake__sprinkle" transform="rotate(30)" width="3.307" height="1.228" x="119.879" y="141.701" ry=".567"></rect>
-          <rect class="cake__sprinkle" transform="rotate(-55.914)" ry=".567" y="139.024" x="-129.555" height="1.228" width="3.307"></rect>
-          <rect class="cake__sprinkle" transform="rotate(-30)" width="3.307" height="1.228" x="-60.133" y="178.671" ry=".567"></rect>
-          <rect class="cake__sprinkle" transform="rotate(45)" ry=".567" y="95.647" x="162.293" height="1.228" width="3.307"></rect>
-          <rect class="cake__sprinkle" transform="rotate(45)" ry=".567" y="133.647" x="124.293" height="1.228" width="3.307"></rect>
-        </g>
-        <path id="frosting" d="M58.311 159.194c-1.915 0-3.283-.087-3.986 1.098-.392.661-.073 1.766.529 2.243 1.054.834 2.689 0 4.034 0H115.36c1.344 0 2.979.834 4.033 0 .602-.477.921-1.582.53-2.243-.703-1.185-2.072-1.098-3.987-1.098z"></path>
-        <path id="icing-final" class="cake__frosting" d="M58.311 159.194c-1.915 0-3.354 2.034-3.986 3.744-.57 1.537-.953 4.189.529 4.888 1.454.687 2.425-2.645 4.034-2.645 1.608 0 2.425 2.645 4.033 2.645 1.608 0 2.426-2.645 4.034-2.645 1.608 0 2.426 2.645 4.034 2.645 1.608 0 2.425-2.645 4.033-2.645 1.608 0 2.426 2.645 4.034 2.645 1.608 0 2.426-2.645 4.034-2.645 1.608 0 2.426 2.645 4.034 2.645 1.608 0 2.425-2.645 4.033-2.645 1.608 0 2.426 2.645 4.034 2.645 1.608 0 2.436-2.83 4.034-2.645 1.936.222 2.084 4.233 4.033 4.233 1.95 0 2.098-4.01 4.034-4.233 1.598-.184 2.426 2.645 4.034 2.645 1.608 0 2.426-2.645 4.034-2.645 1.608 0 2.58 3.332 4.033 2.645 1.482-.7 1.098-3.35.53-4.888-.633-1.71-2.072-3.744-3.987-3.744z"></path>
+        <linearGradient id="plate" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#b9ecfa"/><stop offset="1" stop-color="#43356c"/></linearGradient>
+        <linearGradient id="sponge" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e88bb0"/><stop offset=".38" stop-color="#a74878"/><stop offset=".52" stop-color="#f9b2b3"/><stop offset=".66" stop-color="#9f3e70"/><stop offset="1" stop-color="#4d235a"/></linearGradient>
+        <linearGradient id="frosting"><stop stop-color="#f694bc"/><stop offset=".48" stop-color="#ffe6d9"/><stop offset="1" stop-color="#ec92c9"/></linearGradient>
+        <linearGradient id="top" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffd0cc"/><stop offset=".6" stop-color="#fff0dd"/><stop offset="1" stop-color="#fbb4cd"/></linearGradient>
+        <radialGradient id="pool"><stop stop-color="#fff7b1" stop-opacity=".94"/><stop offset=".43" stop-color="#ffd26e" stop-opacity=".77"/><stop offset="1" stop-color="#ff883c" stop-opacity="0"/></radialGradient>
+        <radialGradient id="flame-halo"><stop stop-color="#ffb649" stop-opacity=".53"/><stop offset="1" stop-color="#ff8750" stop-opacity="0"/></radialGradient>
+        <linearGradient id="flame-color" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ff7c58"/><stop offset=".62" stop-color="#ffd657"/><stop offset="1" stop-color="#fff1a5"/></linearGradient>
+        <pattern id="wax-lines" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-36)"><path d="M0 0v8" stroke="#fff" stroke-opacity=".76" stroke-width="5"/></pattern>
+        <clipPath id="icing-top"><ellipse cx="240" cy="192" rx="183" ry="49"/></clipPath>
       </defs>
-      <g transform="translate(-48.82 -138.799)">
-        <rect x="54.5" y="159" width="65.5" height="27" rx="4" fill="#f1adc9"/>
-        <path d="M55 179h64v4a3 3 0 0 1-3 3H58a3 3 0 0 1-3-3Z" fill="#c76291"/>
+      <ellipse cx="240" cy="338" rx="219" ry="24" fill="#090720" opacity=".5"/>
+      <ellipse cx="240" cy="325" rx="211" ry="32" fill="url(#plate)"/>
+      <ellipse cx="240" cy="320" rx="194" ry="23" fill="#e5f4fd" opacity=".62"/>
+      <path d="M57 193v105c0 27 82 49 183 49s183-22 183-49V193Z" fill="url(#sponge)"/>
+      <path d="M59 264c23 30 115 49 181 49 69 0 153-17 181-49" stroke="#f0a3c1" stroke-opacity=".63" stroke-width="12" fill="none"/>
+      <path d="M57 195c0 26 77 48 183 48 102 0 174-21 183-48v24c-4 12-15 14-23 21s-9 20-20 20-7-19-26-12-15 23-30 23-12-14-29-11-13 27-29 27-15-21-25-21-18 21-31 21-15-18-28-20-12 13-25 12-11-20-26-23-19 8-28 3-11-15-20-19-14 4-22-4-8-22-14-26Z" fill="url(#frosting)"/>
+      <ellipse cx="240" cy="192" rx="183" ry="49" fill="url(#top)"/>
+      <g clip-path="url(#icing-top)">
+<ellipse class="icing-light" data-light="0" cx="163" cy="192" rx="79" ry="34" fill="url(#pool)"/>
+<ellipse class="icing-light" data-light="1" cx="241" cy="192" rx="79" ry="34" fill="url(#pool)"/>
+<ellipse class="icing-light" data-light="2" cx="318" cy="192" rx="79" ry="34" fill="url(#pool)"/>
+        <g class="sprinkles" stroke-width="3.6" stroke-linecap="round">
+<path d="M106 192l-3 3" stroke="#fff4e1"/>
+<path d="M276 168l6 3" stroke="#8dd9ff"/>
+<path d="M96 221l6 1" stroke="#8dd9ff"/>
+<path d="M367 211l-3 -4" stroke="#8dd9ff"/>
+<path d="M141 171l-3 -3" stroke="#8dd9ff"/>
+<path d="M169 221l-3 2" stroke="#8dd9ff"/>
+<path d="M226 229l4 -3" stroke="#fcce76"/>
+<path d="M118 179l-3 0" stroke="#ff6b91"/>
+<path d="M227 165l6 -3" stroke="#9fedc5"/>
+<path d="M135 214l3 1" stroke="#fff4e1"/>
+<path d="M357 212l-3 -3" stroke="#fcce76"/>
+<path d="M250 162l3 1" stroke="#9fedc5"/>
+<path d="M182 233l6 -3" stroke="#ff6b91"/>
+<path d="M239 219l3 2" stroke="#fff4e1"/>
+<path d="M108 216l6 -3" stroke="#8dd9ff"/>
+<path d="M270 172l-4 -2" stroke="#fff4e1"/>
+<path d="M380 195l6 2" stroke="#ff6b91"/>
+<path d="M313 231l-3 -4" stroke="#ff6b91"/>
+<path d="M141 171l-4 1" stroke="#fcce76"/>
+<path d="M147 224l3 3" stroke="#8dd9ff"/>
+<path d="M261 205l-4 -3" stroke="#ff6b91"/>
+<path d="M192 207l6 2" stroke="#fcce76"/>
+<path d="M220 232l4 1" stroke="#9fedc5"/>
+<path d="M290 200l-3 4" stroke="#ff6b91"/>
+<path d="M178 180l-4 -1" stroke="#fff4e1"/>
+<path d="M240 184l-3 -1" stroke="#ff92cd"/>
+<path d="M283 205l-4 3" stroke="#fcce76"/>
+<path d="M343 163l-4 -4" stroke="#ff6b91"/>
+<path d="M348 220l-4 1" stroke="#9fedc5"/>
+<path d="M221 184l4 2" stroke="#fcce76"/>
+<path d="M166 187l-4 -1" stroke="#ff6b91"/>
+<path d="M150 228l4 -1" stroke="#9fedc5"/>
+<path d="M279 210l-4 -2" stroke="#ff6b91"/>
+<path d="M279 170l3 0" stroke="#ff92cd"/>
+<path d="M362 173l6 -2" stroke="#9fedc5"/>
+<path d="M211 181l-4 -3" stroke="#fcce76"/>
+<path d="M224 217l3 -3" stroke="#fff4e1"/>
+<path d="M333 199l3 -1" stroke="#fcce76"/>
+<path d="M92 182l-3 0" stroke="#8dd9ff"/>
+<path d="M378 212l4 3" stroke="#ff92cd"/>
+<path d="M244 226l6 2" stroke="#8dd9ff"/>
+<path d="M309 222l-4 -1" stroke="#9fedc5"/>
+<path d="M165 233l-4 -3" stroke="#fff4e1"/>
+<path d="M132 185l-3 4" stroke="#fcce76"/>
+<path d="M117 188l4 3" stroke="#fcce76"/>
+<path d="M301 194l3 3" stroke="#ff6b91"/>
+<path d="M313 190l-3 -3" stroke="#8dd9ff"/>
+<path d="M251 201l3 -3" stroke="#ff92cd"/>
+<path d="M285 213l3 -1" stroke="#ff92cd"/>
+<path d="M208 215l3 0" stroke="#fcce76"/>
+<path d="M309 186l3 4" stroke="#9fedc5"/>
+<path d="M111 179l-3 -2" stroke="#ff92cd"/>
+<path d="M196 173l6 4" stroke="#fcce76"/>
+<path d="M184 189l4 4" stroke="#8dd9ff"/>
+<path d="M182 188l6 1" stroke="#ff6b91"/>
+<path d="M155 169l3 4" stroke="#8dd9ff"/>
+<path d="M217 168l6 4" stroke="#fcce76"/>
+<path d="M288 162l6 3" stroke="#8dd9ff"/>
+<path d="M322 227l6 -3" stroke="#8dd9ff"/>
+<path d="M91 218l-4 0" stroke="#8dd9ff"/>
+<path d="M142 182l-4 4" stroke="#8dd9ff"/>
+<path d="M305 217l-3 1" stroke="#fcce76"/>
+<path d="M222 198l-4 4" stroke="#ff6b91"/>
+        </g>
       </g>
-      <g class="cake-decoration" transform="translate(-48.82 -138.799)">
-        <g class="cake__frosting-group" clip-path="url(#frosting-clip)">
-          <g class="cake__frosting cake__frosting--start">
-            <use href="#frosting"></use>
-          </g>
-          <g class="cake__frosting cake__frosting--duplicate">
-            <rect class="cake__frosting-patch" width="20" height="5" x="110" y="159.25"></rect>
-            <use href="#frosting"></use>
-          </g>
-        </g>
-        <use class="icing-finish" href="#icing-final"></use>
-        <g class="cake__sprinkles-group" clip-path="url(#sprinkle-clip)">
-          <g class="cake__sprinkles cake__sprinkles--initial">
-            <use href="#sprinkles"></use>
-          </g>
-          <g class="cake__sprinkles cake__sprinkles--duplicate">
-            <use href="#sprinkles"></use>
-          </g>
+      <g class="cake-eyes" fill="#60325f"><ellipse cx="206" cy="296" rx="6" ry="8"/><ellipse cx="274" cy="296" rx="6" ry="8"/></g>
+      <path d="M228 306q12 18 24 0" fill="none" stroke="#60325f" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="186" cy="307" rx="13" ry="5" fill="#f47da6" opacity=".85"/><ellipse cx="294" cy="307" rx="13" ry="5" fill="#f47da6" opacity=".85"/>
+<g data-candle="0" transform="translate(163 120)" style="--wax:#f878b3;--flicker-delay:0ms">
+      <ellipse cy="71" rx="15" ry="5" fill="#471940" opacity=".4"/>
+      <rect x="-8" width="16" height="71" rx="5" fill="var(--wax)"/>
+      <rect x="-8" width="16" height="71" rx="5" fill="url(#wax-lines)"/>
+      <path d="M-5 6v58" stroke="#fff8" stroke-width="2" stroke-linecap="round"/>
+      <path d="M0 2v-8" stroke="#362038" stroke-width="3.2" stroke-linecap="round"/>
+      <circle class="ember" data-tip="0" cy="-6" r="2.7" fill="#ff7f42"/>
+      <g class="flame">
+        <ellipse cy="-21" rx="36" ry="39" fill="url(#flame-halo)"/>
+        <g class="flame-dance">
+          <path d="M0-6C-15-9-17-22 4-45c-2 16 12 17 9 28C12-10 6-6 0-6Z" fill="url(#flame-color)"/>
+          <path d="M0-7c-7-4-6-11 2-20-1 6 7 10 5 15-1 4-4 6-7 5Z" fill="#fff8d8"/>
         </g>
       </g>
-      <g clip-path="url(#face-clip)">
-        <g class="cake__face" transform="translate(-48.82 -138.799)">
-          <g class="cake__eyes">
-            <g class="cake__eye" transform="matrix(1.38031 0 0 1.38031 34.723 -33.58)">
-              <circle class="cake__eye-body" cx="29.86" cy="149.022" r="2.457"></circle>
-              <circle class="cake__eye-pupil" cx="28.773" cy="148.162" r=".756"></circle>
-            </g>
-            <g class="cake__eye" transform="matrix(1.38031 0 0 1.38031 57.092 -33.58)">
-              <circle class="cake__eye-body" r="2.457" cy="149.022" cx="29.86"></circle>
-              <circle class="cake__eye-pupil" r=".756" cy="148.162" cx="28.773"></circle>
-            </g>
-          </g>
-          <g class="cake__mouth">
-            <path class="cake__mouth-opening" d="M83.607 174.436a3.652 3.652 0 003.518 2.674 3.652 3.652 0 003.515-2.674z" stroke-width="1.1801650499999998" stroke-linecap="round" stroke-linejoin="round"></path>
-            <path class="cake__tongue" d="M88.836 175.492a3.113 2.329 0 00-2.869 1.425 3.652 3.652 0 001.158.192 3.652 3.652 0 002.899-1.44 3.113 2.329 0 00-1.188-.177z"></path>
-          </g>
-        </g>
-        <g class="cake__face--straining" transform="translate(-48.82 -138.799)">
-          <path d="M100.673 173.886l-5.248-2.073 5.713-1.466M73.574 173.886l5.248-2.073-5.713-1.466" fill="none" stroke="#000" stroke-width="1.01590816" stroke-linecap="round" stroke-linejoin="round"></path>
-          <path d="M85.016 175.773h4.216" fill="none" stroke="#000" stroke-width=".86683468" stroke-linecap="round"></path>
+    </g>
+<g data-candle="1" transform="translate(241 101)" style="--wax:#a892fc;--flicker-delay:47ms">
+      <ellipse cy="71" rx="15" ry="5" fill="#471940" opacity=".4"/>
+      <rect x="-8" width="16" height="71" rx="5" fill="var(--wax)"/>
+      <rect x="-8" width="16" height="71" rx="5" fill="url(#wax-lines)"/>
+      <path d="M-5 6v58" stroke="#fff8" stroke-width="2" stroke-linecap="round"/>
+      <path d="M0 2v-8" stroke="#362038" stroke-width="3.2" stroke-linecap="round"/>
+      <circle class="ember" data-tip="1" cy="-6" r="2.7" fill="#ff7f42"/>
+      <g class="flame">
+        <ellipse cy="-21" rx="36" ry="39" fill="url(#flame-halo)"/>
+        <g class="flame-dance">
+          <path d="M0-6C-15-9-17-22 4-45c-2 16 12 17 9 28C12-10 6-6 0-6Z" fill="url(#flame-color)"/>
+          <path d="M0-7c-7-4-6-11 2-20-1 6 7 10 5 15-1 4-4 6-7 5Z" fill="#fff8d8"/>
         </g>
       </g>
-      <g class="cake__candles">
-        <g class="cake__candle">
-          <use href="#candle"></use>
-        </g>
-        <g class="cake__candle">
-          <use href="#candle" transform="translate(25 0)"></use>
-        </g>
-        <g class="cake__candle">
-          <use href="#candle" transform="translate(12 0.5)"></use>
+    </g>
+<g data-candle="2" transform="translate(318 120)" style="--wax:#68d4e9;--flicker-delay:94ms">
+      <ellipse cy="71" rx="15" ry="5" fill="#471940" opacity=".4"/>
+      <rect x="-8" width="16" height="71" rx="5" fill="var(--wax)"/>
+      <rect x="-8" width="16" height="71" rx="5" fill="url(#wax-lines)"/>
+      <path d="M-5 6v58" stroke="#fff8" stroke-width="2" stroke-linecap="round"/>
+      <path d="M0 2v-8" stroke="#362038" stroke-width="3.2" stroke-linecap="round"/>
+      <circle class="ember" data-tip="2" cy="-6" r="2.7" fill="#ff7f42"/>
+      <g class="flame">
+        <ellipse cy="-21" rx="36" ry="39" fill="url(#flame-halo)"/>
+        <g class="flame-dance">
+          <path d="M0-6C-15-9-17-22 4-45c-2 16 12 17 9 28C12-10 6-6 0-6Z" fill="url(#flame-color)"/>
+          <path d="M0-7c-7-4-6-11 2-20-1 6 7 10 5 15-1 4-4 6-7 5Z" fill="#fff8d8"/>
         </g>
       </g>
+    </g>
     </svg>
-    </button>
-    <div class="controls">
-      <button id="candles">Assoprar velas</button>
-      <button id="microphone" aria-pressed="false" aria-busy="false">Soprar pelo microfone</button>
-      <button id="sound" aria-pressed="false">Som festivo</button>
-    </div>
-    <p id="party-status" role="status">Clique ou segure o bolo para assoprar.</p>
-    <div class="gifts" aria-label="Presentes">
-      <button class="gift" data-gift="0" aria-label="Abrir presente dourado"><span aria-hidden="true"></span></button>
-      <button class="gift" data-gift="1" aria-label="Abrir presente rosa"><span aria-hidden="true"></span></button>
-      <button class="gift" data-gift="2" aria-label="Abrir presente azul"><span aria-hidden="true"></span></button>
-    </div>
-  </section>
+    <button type="button" class="cake-hit sponge-hit" id="cake-action" aria-label="Apagar uma vela do bolo"></button>
+<button type="button" class="cake-hit wick-hit" data-wick="0" aria-label="Apagar vela 1" style="--x:33.958%;--y:35.000%"></button>
+<button type="button" class="cake-hit wick-hit" data-wick="1" aria-label="Apagar vela 2" style="--x:50.208%;--y:30.000%"></button>
+<button type="button" class="cake-hit wick-hit" data-wick="2" aria-label="Apagar vela 3" style="--x:66.250%;--y:35.000%"></button>
+  </div>
+  <div class="controls" aria-label="Controles da festa">
+    <button type="button" id="candles">Assoprar velas</button>
+    <button type="button" id="microphone" aria-pressed="false" aria-busy="false" aria-controls="breath-panel">Soprar pelo microfone</button>
+    <button type="button" id="sound" aria-pressed="false">Som festivo</button>
+  </div>
+  <div class="breath-panel" id="breath-panel" hidden>
+    <label for="breath-level">Nível de sopro</label>
+    <meter id="breath-level" min="0" max="1" low=".18" high=".58" optimum="1" value="0"></meter>
+  </div>
+  <p id="party-status" role="status">3 velas acesas. Toque no bolo ou escolha como assoprar.</p>
 </main>
-<dialog id="gift-dialog" aria-labelledby="gift-title">
-  <h2 id="gift-title">Uma surpresa para você</h2>
-  <p id="gift-message"></p>
-  <form method="dialog"><button>Fechar</button></form>
-</dialog>
 </body>
 </html>

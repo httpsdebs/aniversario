@@ -1,11 +1,13 @@
 'use strict';
 
-function createCandleControls({cake,button,micButton,status,redraw,extinguish,celebrate,relight}) {
-  const wicks=Array.from(cake.querySelectorAll('.cake__candle'));
-  const exposure=wicks.map(()=>0);
-  const limits=[.19,.38,.28];
-  const lit=wicks.map(()=>true);
-  let pressed=null, pressedAt=0, ignoreClick=false, pulse=0, elapsed=0, wind=0, lateral=0, previousX=.5;
+function createCandleControls({cake,cakeAction,button,micButton,meter,meterPanel,status,redraw,extinguish,celebrate,relight,gust}){
+  const lights=Array.from(cake.querySelectorAll('[data-light]'));
+  const tips=Array.from(cake.querySelectorAll('[data-tip]'));
+  const hits=Array.from(cake.querySelectorAll('[data-wick]'));
+  const candles=Array.from(cake.querySelectorAll('[data-candle]'),(element,i)=>({
+    element,light:lights[i],tip:tips[i],hit:hits[i],lit:true
+  }));
+  let press=null, skipClick=false, gustTime=0, exposure=0, lateral=0, previousX=.5;
   let stream=null, context=null, analyser=null, samples=null, spectrum=null;
   let baseline=0, calibration=0, request=0, pending=false;
 
@@ -16,6 +18,8 @@ function createCandleControls({cake,button,micButton,status,redraw,extinguish,ce
     stream?.getTracks().forEach(track=>track.stop());
     if(context) context.close().catch(()=>{});
     stream=context=analyser=null;
+    meter.value=0;
+    meterPanel.hidden=true;
     micButton.textContent='Soprar pelo microfone';
     micButton.setAttribute('aria-pressed','false');
     micButton.setAttribute('aria-busy','false');
@@ -26,7 +30,7 @@ function createCandleControls({cake,button,micButton,status,redraw,extinguish,ce
       report('Microfone desligado.');
       return;
     }
-    if(!lit.some(Boolean)){
+    if(!candles.some(candle=>candle.lit)){
       report('Reacenda as velas primeiro.');
       return;
     }
@@ -62,6 +66,7 @@ function createCandleControls({cake,button,micButton,status,redraw,extinguish,ce
       micButton.setAttribute('aria-busy','false');
       micButton.setAttribute('aria-pressed','true');
       micButton.textContent='Desligar microfone';
+      meterPanel.hidden=false;
       report('Microfone ligado. Aguardando a medição do ruído ambiente.');
       for(const track of stream.getAudioTracks()) track.addEventListener('ended',()=>{
         if(stream!==input) return;
@@ -80,7 +85,7 @@ function createCandleControls({cake,button,micButton,status,redraw,extinguish,ce
   micButton.addEventListener('click',toggleMic);
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){
-      pressed=null;
+      press=null;
       if(stream || pending) {
         stopMic();
         report('Microfone desligado porque a página ficou oculta.');
@@ -95,6 +100,7 @@ function createCandleControls({cake,button,micButton,status,redraw,extinguish,ce
     let energy=0;
     for(const sample of samples) energy+=sample*sample;
     const rms=Math.sqrt(energy/samples.length);
+    meter.value=clamp(rms/.12);
     if(calibration<.4){
       baseline=Math.max(baseline,rms*.85);
       calibration+=dt;
@@ -118,78 +124,99 @@ function createCandleControls({cake,button,micButton,status,redraw,extinguish,ce
     if(spread<.34 || occupied/Math.max(bins,1)<.15) return 0;
     return clamp((rms-threshold)/.085);
   }
-  function setAction(text){
-    button.textContent=text;
-    cake.setAttribute('aria-label',text);
-  }
   function reset(){
-    lit.fill(true);
-    exposure.fill(0);
-    for(const wick of wicks) wick.querySelector('use').setAttribute('href','#candle');
-    pulse=wind=0;
-    setAction('Assoprar velas');
-    report('As três velas foram reacendidas.');
+    for(const candle of candles){
+      candle.lit=true;
+      candle.element.classList.remove('off');
+      candle.light.classList.remove('off');
+      candle.tip.classList.remove('cooling');
+      candle.hit.setAttribute('aria-disabled','false');
+    }
+    cakeAction.setAttribute('aria-disabled','false');
+    button.textContent='Assoprar velas';
+    exposure=gustTime=0;
+    report('3 velas acesas.');
     relight();
+    redraw();
   }
-  function start(target,event){
+
+  function blow(candle,withGust){
+    if(!candle?.lit) return;
+    candle.lit=false;
+    candle.element.classList.add('off');
+    candle.light.classList.add('off');
+    candle.tip.classList.add('cooling');
+    candle.hit.setAttribute('aria-disabled','true');
+    if(withGust){
+      gustTime=.45;
+      gust(candle.tip);
+    }
+    extinguish(candle.tip);
+    const remaining=candles.filter(item=>item.lit).length;
+    if(remaining){
+      report(remaining===1?'1 vela acesa.':remaining+' velas acesas.');
+    }else{
+      press=null;
+      exposure=0;
+      stopMic();
+      button.textContent='Reacender velas';
+      cakeAction.setAttribute('aria-disabled','true');
+      report('Todas as velas apagadas. Feliz Aniversário!!!');
+      celebrate();
+    }
+    redraw();
+  }
+  function blowNext(withGust){
+    blow(candles.find(candle=>candle.lit),withGust);
+  }
+  cakeAction.addEventListener('click',()=>blowNext(false));
+  for(const candle of candles) candle.hit.addEventListener('click',()=>blow(candle,false));
+
+  button.addEventListener('pointerdown',event=>{
     if(event.button!==0) return;
-    ignoreClick=false;
-    if(!lit.some(Boolean)) return;
-    pressed=event.pointerId;
-    pressedAt=elapsed;
-    target.setPointerCapture?.(event.pointerId);
+    skipClick=false;
+    if(!candles.some(candle=>candle.lit)) return;
+    press={pointerId:event.pointerId,until:.32};
+    button.setPointerCapture?.(event.pointerId);
     redraw();
-  }
-  function end(event){
-    if(pressed!==event.pointerId) return;
-    pressed=null;
-    if(event.type==='pointerup' && elapsed-pressedAt<.4) pulse=.71;
-    redraw();
-  }
-  for(const target of [cake,button]){
-    target.addEventListener('pointerdown',event=>start(target,event));
-    for(const type of ['pointerup','pointercancel','lostpointercapture']) target.addEventListener(type,end);
-    target.addEventListener('click',event=>{
-      if(!lit.some(Boolean)){
-        // The end of a hold can generate a click after extinguishing the last wick.
-        if(event.detail && ignoreClick){ignoreClick=false;return;}
-        reset();
-      }else if(!event.detail || reduced.matches) pulse=.71;
-      redraw();
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture']){
+    button.addEventListener(type,event=>{
+      if(press?.pointerId===event.pointerId) press=null;
     });
   }
+  button.addEventListener('click',event=>{
+    if(skipClick && event.detail){
+      skipClick=false;
+      return;
+    }
+    skipClick=false;
+    if(candles.some(candle=>candle.lit)) blowNext(true);
+    else reset();
+  });
+
   function update(state,dt){
-    elapsed+=dt;
     const movement=clamp((state.pointer[0]-previousX)*75,-1,1);
     previousX=state.pointer[0];
     lateral+=(movement-lateral)*Math.min(1,dt*10);
-    const power=Math.max(pressed!==null?.95:0,pulse>0?.87:0,breath(dt));
-    wind+=(power-wind)*Math.min(1,dt*15);
-    pulse=Math.max(0,pulse-dt);
-    const bend=reduced.matches?0:clamp(lateral*25+wind*51,-48,56);
-    cake.style.setProperty('--flame-wind',bend+'deg');
-    cake.classList.toggle('is-blowing',wind>.42);
+    gustTime=Math.max(0,gustTime-dt);
+    const power=breath(dt);
     if(power>0){
-      lit.forEach((on,i)=>{
-        if(!on) return;
-        exposure[i]+=dt*power;
-        if(exposure[i]<limits[i]) return;
-        lit[i]=false;
-        wicks[i].querySelector('use').setAttribute('href','#candle-out');
-        extinguish(i);
-        if(lit.some(Boolean)) report('Restam '+lit.filter(Boolean).length.toLocaleString('pt-BR')+' vela(s) acesa(s).');
-      });
-      if(!lit.some(Boolean) && button.textContent!=='Reacender velas'){
-        ignoreClick=pressed!==null;
-        pressed=null;
-        pulse=0;
-        stopMic();
-        setAction('Reacender velas');
-        report('Todas as velas se apagaram. Viva!');
-        celebrate();
+      exposure+=dt*power;
+      if(exposure>=.18){exposure-=.18;blowNext(true);}
+    }else exposure=Math.max(0,exposure-dt*.35);
+    if(press){
+      press.until-=dt;
+      if(press.until<=0){
+        press.until+=.23;
+        skipClick=true;
+        blowNext(true);
       }
     }
-    return {wind:Math.max(Math.abs(lateral)*.4,wind),light:lit.filter(Boolean).length/3};
+    const wind=Math.max(power,gustTime/.45,Math.abs(lateral)*.4);
+    const bend=reduced.matches?0:clamp(lateral*27+Math.max(power,gustTime/.45)*48,-52,56);
+    cake.style.setProperty('--flame-wind',bend+'deg');
+    return {wind,light:candles.filter(candle=>candle.lit).length/3};
   }
-  return {update,active:()=>!!stream || pressed!==null || pulse>0};
+  return {update,active:()=>!!stream || !!press || gustTime>0};
 }

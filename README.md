@@ -1,12 +1,8 @@
 # Feliz Aniversário!!!
 
-O bolo SVG original mantém as piscadas, a montagem da cobertura e dos confeitos, a expressão ao assoprar, as três chamas tremulantes e a saudação **Feliz Aniversário!!!**. O movimento do ponteiro e a intensidade do sopro inclinam as chamas.
+A saudação, o bolo com granulado, as piscadas e os efeitos sonoros da primeira versão inspiram uma festa em tela cheia. O fundo é um shader GLSL ES 3.00 e os fogos, as rajadas, a fumaça, as serpentinas e os confetes são desenhados em Canvas 2D. Os fogos usam composição aditiva com `globalCompositeOperation = 'lighter'`. O motor usa `requestAnimationFrame`, limita o DPR a 2 e tem fallback Canvas 2D. A animação pausa quando a página fica oculta e respeita a preferência de movimento reduzido.
 
-- **Assoprar velas** ou tocar no bolo aplica um sopro curto. Segure para manter a pressão. Cada pavio solta fumaça ao apagar. Depois da terceira vela, a chuva de confetes e serpentinas é disparada e o controle muda para **Reacender velas**.
-- **Soprar pelo microfone** pede autorização do navegador. O `AnalyserNode` mede a energia do sinal e a distribuição por frequências para detectar o sopro acima do ruído ambiente. O sinal é processado localmente e os dados de áudio não são gravados ou enviados. O microfone para ao desligar o controle, apagar a última vela ou ocultar a aba. O recurso requer HTTPS ou localhost e acesso ao microfone.
-- Os fogos reagem a cliques no céu. Os balões sobem continuamente e estouram ao toque. As bandeirinhas reagem ao vento e cada presente abre uma mensagem surpresa.
-- **Som festivo** ativa os efeitos e a melodia sintetizada de **Parabéns pra Você** pela Web Audio API.
-
-O shader GLSL ES 3.00 desenha bokeh, ondas de luz e a iluminação do bolo. O Canvas 2D sobreposto desenha rastros dos fogos, fumaça, confetes e serpentinas. A renderização acompanha a taxa de atualização com `requestAnimationFrame`, pausa em aba oculta e limita o DPR a 2. Com movimento reduzido, a cena fica estática enquanto as velas e o detector de sopro continuam operáveis.
-
-Abra [index.html](./index.html) no navegador ou publique a raiz em hospedagem estática.
+- Toque em uma vela para apagá-la imediatamente. Toque no bolo para apagar a próxima vela acesa. Cada pavio tem luz própria no glacê, brasa de um segundo e fumaça.
+- **Assoprar velas** apaga uma vela por clique. Segure o botão para apagar as três em sequência, com uma rajada visível por vela. Só depois da última vela a festa dispara e o botão vira **Reacender velas**.
+- **Soprar pelo microfone** exibe um medidor de nível e usa um `AnalyserNode` para comparar energia e distribuição de frequências do sinal com o ruído ambiente. O áudio é processado no navegador. O microfone para ao desligar o controle, apagar a última vela ou ocultar a aba. Requer HTTPS ou localhost e permissão de microfone.
+- Toque no céu para soltar fogos extras ou em um balão para estourá-lo. **Som festivo** habilita acordes, a melodia de **Parabéns pra Você** e efeitos de sopro e fogos sintetizados via Web Audio API.
