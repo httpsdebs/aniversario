@@ -7,16 +7,18 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;600&amp;display=swap">
 <link rel="stylesheet" href="./style.css">
 <script defer src="./engine.js"></script>
+<script defer src="./candles.js"></script>
 <script defer src="./script.js"></script>
 </head>
 <body>
 <div class="surface" id="atmosphere"><canvas aria-hidden="true"></canvas></div>
 <canvas class="overlay" id="fireworks" aria-hidden="true"></canvas>
 <div id="balloons" role="group" aria-label="Balões para estourar"></div>
+<div class="bunting" id="bunting" aria-hidden="true"></div>
 <main>
   <section class="party" aria-labelledby="greeting">
     <h1 id="greeting">Feliz Aniversário!!!</h1>
-    <button class="cake" id="cake" aria-label="Assoprar as velas">
+    <button class="cake" id="cake" aria-label="Assoprar velas">
       <svg class="birthday-button__cake" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 76.609 47.643">
       <defs>
         <g id="candle" transform="translate(-48.82 -137.74)">
@@ -29,6 +31,10 @@
             <path id="flame-outer" d="M73.676 145.92c-.609 1.207-.086 2.224.749 2.224s1.511-.037 1.511-1.388-.557-3.566-1.98-3.973c-1.006-.288.856.884-.28 3.138z" fill="#f60"></path>
             <path id="flame-inner" d="M74.267 146.449c-.41.51-.266 1.043.129 1.128.395.084.683-.228.823-.866 0 0 .13-1.382-.502-1.719-.447-.238.315.505-.45 1.457z" fill="#ff0"></path>
           </g>
+        </g>
+        <g id="candle-out" transform="translate(-48.82 -137.74)">
+          <rect ry=".567" y="147.888" x="72.548" height="12.001" width="4.252" fill="#ececec"></rect>
+          <path d="M74.7 148v-2.1" stroke="#46343b" stroke-width=".55"></path>
         </g>
         <clipPath id="face-clip">
           <rect transform="translate(-48.82 -138.799)" width="63.5" height="26.458" x="55.374" y="159.984" ry="3.402"></rect>
@@ -119,11 +125,22 @@
     </svg>
     </button>
     <div class="controls">
-      <button id="candles">Assoprar as velas</button>
+      <button id="candles">Assoprar velas</button>
+      <button id="microphone" aria-pressed="false" aria-busy="false">Soprar pelo microfone</button>
       <button id="sound" aria-pressed="false">Som festivo</button>
     </div>
-    <p id="party-status" class="sr-only" role="status"></p>
+    <p id="party-status" role="status">Clique ou segure o bolo para assoprar.</p>
+    <div class="gifts" aria-label="Presentes">
+      <button class="gift" data-gift="0" aria-label="Abrir presente dourado"><span aria-hidden="true"></span></button>
+      <button class="gift" data-gift="1" aria-label="Abrir presente rosa"><span aria-hidden="true"></span></button>
+      <button class="gift" data-gift="2" aria-label="Abrir presente azul"><span aria-hidden="true"></span></button>
+    </div>
   </section>
 </main>
+<dialog id="gift-dialog" aria-labelledby="gift-title">
+  <h2 id="gift-title">Uma surpresa para você</h2>
+  <p id="gift-message"></p>
+  <form method="dialog"><button>Fechar</button></form>
+</dialog>
 </body>
 </html>

@@ -31,14 +31,14 @@ const get=id=>document.getElementById(id);
 const canvas=get('fireworks');
 const ctx=canvas.getContext('2d');
 const cake=get('cake');
-const candles=get('candles');
 const sound=get('sound');
 const colors=['#ffd36b','#fff3c9','#fb70a9','#7eeafe','#bd9cff','#a8eb99'];
 const palette=['dourado','champagne','rosa','azul','lilás','verde'];
 const sparks=[];
 const rockets=[];
-let nextLaunch=.28;
-let lit=true, ambientLight=1, animationTime=0, cakeEffectUntil=-1;
+const smoke=[];
+let nextLaunch=.18;
+let ambientLight=1, animationTime=0, cakeEffectUntil=-1;
 let audio, audioBus;
 let scene;
 
@@ -73,8 +73,9 @@ function tone(frequency,delay,length,level,type='sine',end=frequency){
   osc.stop(now+length+.02);
 }
 function melody(){
-  const notes=[392,392,440,392,523.25,493.88,392,392,440,392,587.33,523.25];
-  const beats=[0,1,2,4,6,8,11,12,13,15,17,19];
+  const notes=[392,392,440,392,523.25,493.88,392,392,440,392,587.33,523.25,
+    392,392,783.99,659.25,523.25,493.88,440,698.46,698.46,659.25,523.25,587.33,523.25];
+  const beats=[0,1,2,4,6,8,11,12,13,15,17,19,22,23,24,26,28,30,32,35,36,37,39,41,43];
   notes.forEach((note,i)=>tone(note,beats[i]*.17,.25,.12,'triangle'));
 }
 sound.addEventListener('click',async()=>{
@@ -115,7 +116,7 @@ function launch(x,y,color){
   rockets.push({x,y,currentX:x*.57+.21,currentY:1.04,age:0,duration:.62+Math.random()*.32,color});
 }
 function clicked(state,event){
-  if(event.target.closest('button')) return;
+  if(event.target.closest('button,dialog')) return;
   const [x,y]=state.click;
   const color=colors[Math.floor(Math.random()*colors.length)];
   if(reduced.matches) sparks.length=0;
@@ -129,30 +130,59 @@ function burstAt(element,count,kind,color){
   const y=(box.top+box.height*.40)/surface.clientHeight;
   addSparks(x,y,color,count,kind);
 }
-function toggleCandles(){
-  lit=!lit;
-  cake.classList.toggle('out',!lit);
-  cake.classList.toggle('is-blowing',!lit && !reduced.matches);
-  cake.classList.toggle('relighting',lit);
-  const label=lit?'Assoprar as velas':'Reacender as velas';
-  candles.textContent=label;
-  cake.setAttribute('aria-label',label);
-  cakeEffectUntil=animationTime+.72;
-  get('party-status').textContent=lit?'Velas acesas.':'Velas apagadas. Viva!';
-  if(lit){
-    tone(190,0,.20,.10,'sawtooth',530);
-    burstAt(cake,18,'firework',colors[0]);
-  }else{
+const candleControl=createCandleControls({
+  cake,button:get('candles'),micButton:get('microphone'),status:get('party-status'),
+  redraw:()=>scene?.redraw(),
+  extinguish(index){
+    const wick=cake.querySelectorAll('.cake__candle use')[index];
+    const bounds=wick.getBoundingClientRect();
+    const x=(bounds.left+bounds.width/2)/canvas.clientWidth;
+    const y=bounds.top/canvas.clientHeight;
+    for(let i=0;i<16;i++) smoke.push({x,y,age:-i*.027,phase:i*1.77});
+    tone(215,0,.22,.085,'triangle',48);
+  },
+  celebrate(){
+    cakeEffectUntil=animationTime+.72;
     if(reduced.matches) sparks.length=0;
-    colors.forEach((color,index)=>burstAt(cake,36,index%2?'ribbon':'confetti',color));
-    tone(205,0,.25,.12,'triangle',34);
+    colors.forEach((color,index)=>burstAt(cake,39,index%2?'ribbon':'confetti',color));
+    if(!reduced.matches){
+      launch(.23,.22,colors[0]);
+      launch(.74,.28,colors[2]);
+    }
     tone(350,.16,.27,.14,'triangle',660);
     melody();
+  },
+  relight(){
+    cake.classList.add('relighting');
+    cakeEffectUntil=animationTime+.72;
+    tone(190,0,.20,.10,'sawtooth',530);
+    burstAt(cake,18,'firework',colors[0]);
   }
-  scene.redraw();
+});
+
+const flags=Array.from({length:12},(_,i)=>{
+  const flag=document.createElement('span');
+  const arch=Math.sin(Math.PI*(i+.5)/12);
+  flag.style.setProperty('--drop','calc('+arch.toFixed(3)+' * clamp(16px,4vw,53px))');
+  flag.style.setProperty('--flag',colors[i%colors.length]);
+  get('bunting').append(flag);
+  return flag;
+});
+const gifts=[
+  'Que o próximo ano traga bons encontros, boas histórias e muitos motivos para celebrar.',
+  'Hoje tem bolo, abraço e tempo para fazer um pedido só seu.',
+  'Que sobrem risadas, música e mais um pedaço de bolo.'
+];
+for(const gift of document.querySelectorAll('[data-gift]')){
+  gift.addEventListener('click',()=>{
+    gift.classList.add('open');
+    get('gift-message').textContent=gifts[Number(gift.dataset.gift)];
+    get('gift-dialog').showModal();
+    burstAt(gift,42,'confetti',colors[Number(gift.dataset.gift)]);
+    tone(520,0,.2,.12,'triangle',780);
+    scene.redraw();
+  });
 }
-cake.addEventListener('click',toggleCandles);
-candles.addEventListener('click',toggleCandles);
 
 const balloons=Array.from({length:10},(_,i)=>{
   const button=document.createElement('button');
@@ -196,7 +226,8 @@ function drawFireworks(state,dt){
   if(dt && state.time>=nextLaunch){
     const side=Math.random()<.5?.12:.68;
     launch(side+Math.random()*.20,.12+Math.random()*.38,colors[Math.floor(Math.random()*colors.length)]);
-    nextLaunch=state.time+.64+Math.random()*.65;
+    if(Math.random()<.65) launch(side>.5?.16:.83,.15+Math.random()*.26,colors[Math.floor(Math.random()*colors.length)]);
+    nextLaunch=state.time+.27+Math.random()*.29;
   }
   ctx.globalCompositeOperation='lighter';
   for(let i=rockets.length-1;i>=0;i--){
@@ -255,21 +286,38 @@ function drawFireworks(state,dt){
   }
   ctx.globalAlpha=1;
   ctx.globalCompositeOperation='source-over';
+  for(let i=smoke.length-1;i>=0;i--){
+    const puff=smoke[i];
+    puff.age+=dt;
+    if(puff.age<0) continue;
+    if(puff.age>1.45){smoke.splice(i,1);continue;}
+    const age=puff.age;
+    const dx=(.019*Math.sin(age*4.+puff.phase)+.009)*age;
+    const dy=age*(.07+.008*Math.cos(puff.phase));
+    const radius=(2.8+age*11)*scale;
+    const opacity=.23*(1.-age/1.45);
+    glow(ctx,(puff.x+dx)*w,(puff.y-dy)*h,radius,'rgba(207,216,226,'+opacity+')');
+  }
 }
 
 scene=createScene({
-  surface:get('atmosphere'),input:document.body,sources:[source],activate:clicked,
+  surface:get('atmosphere'),input:document.body,sources:[source],activate:clicked,interactive:candleControl.active,
   update(state,dt){
     animationTime=state.time;
-    ambientLight=reduced.matches?Number(lit):ambientLight+(Number(lit)-ambientLight)*Math.min(1,dt*8);
+    const candle=candleControl.update(state,dt);
+    ambientLight=reduced.matches?candle.light:ambientLight+(candle.light-ambientLight)*Math.min(1,dt*8);
+    if(!reduced.matches) flags.forEach((flag,i)=>{
+      const sway=Math.sin(animationTime*(1.6+i*.027)+i*.46)*(4.5+candle.wind*9);
+      flag.style.setProperty('--sway',sway+'deg');
+    });
     state.uniforms.uLit=ambientLight;
     if(animationTime>=cakeEffectUntil) cake.classList.remove('relighting','is-blowing');
-    drawFireworks(state,dt);
+    drawFireworks(state,reduced.matches?0:dt);
     moveBalloons(canvas.clientWidth,canvas.clientHeight);
   },
   fallback(ctx,w,h,state){
     ctx.fillStyle='#08060c';ctx.fillRect(0,0,w,h);
-    glow(ctx,w*.53,h*.55,Math.max(w,h)*.58,lit?'#672445aa':'#46213a68');
+    glow(ctx,w*.53,h*.55,Math.max(w,h)*.58,ambientLight>.3?'#672445aa':'#46213a68');
     for(let i=0;i<30;i++){
       const depth=1+Math.floor(i/10);
       const x=((i*71%97)/97+(state.pointer[0]-.5)*.044*depth)*w;

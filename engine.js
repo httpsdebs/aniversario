@@ -34,7 +34,7 @@ function fitCanvas(canvas, bounds=canvas) {
   }
 }
 
-function createScene({surface, input=surface, sources, fallback, update=()=>{}, activate=()=>{}}) {
+function createScene({surface, input=surface, sources, fallback, update=()=>{}, activate=()=>{}, interactive=()=>false}) {
   const canvas = surface.querySelector('canvas');
   const standby = document.createElement('canvas');
   standby.setAttribute('aria-hidden','true');
@@ -98,15 +98,16 @@ function createScene({surface, input=surface, sources, fallback, update=()=>{}, 
     raf = null;
     if (document.hidden) return;
     const moving = !reduced.matches && !state.paused;
+    const processing = moving || interactive();
     const elapsed = last === null ? 0 : (now-last)/1000;
     const dt = Math.min(elapsed,.05);
-    last = moving ? now : null;
+    last = processing ? now : null;
     if (moving) state.time += dt;
     const easing = moving ? 1-Math.exp(-12*dt) : 1;
     state.pointer = state.pointer.map((value,i)=>value+(target[i]-value)*easing);
     const active = programs ? canvas : standby;
     fitCanvas(active,surface);
-    update(state,moving ? dt : 0,moving ? elapsed : 0);
+    update(state,processing ? dt : 0,moving ? elapsed : 0);
     const width = active.width, height = active.height;
     if (programs) {
       const current = programs[state.index];
@@ -117,7 +118,7 @@ function createScene({surface, input=surface, sources, fallback, update=()=>{}, 
       })) uniform(current,name,value);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     } else if (ctx) fallback(ctx,width,height,state);
-    if (moving) redraw();
+    if (moving || interactive()) redraw();
   }
   function redraw() {
     if (!document.hidden && raf === null) raf = requestAnimationFrame(render);
