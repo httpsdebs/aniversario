@@ -1,255 +1,103 @@
-const {
-  gsap,
-  gsap: { to, timeline, set, delayedCall },
-  Splitting } =
-window;
+'use strict';
 
-Splitting();
+const source=fragmentHeader+`
+void main(){
+  vec2 uv=gl_FragCoord.xy/uResolution;
+  vec2 aspect=vec2(uResolution.x/uResolution.y,1.);
+  float silk=sin(uv.x*3.5+uTime*.6)*cos(uv.y*2.5-uTime*.4);
+  vec3 col=vec3(.031,.024,.047)+vec3(.13,.036,.09)*pow(.5+.5*silk,3.);
+  for(int layer=0;layer<3;layer++){
+    float depth=float(layer)+1.;
+    for(int i=0;i<10;i++){
+      float index=float(i)+depth*10.;
+      vec2 center=vec2(hash(vec2(index,8.)),hash(vec2(index,17.)));
+      center+=(uPointer-.5)*.044*depth+vec2(cos(uTime*.14+index),sin(uTime*.17+index))*.021;
+      float size=(.010+.042*hash(vec2(index,31.)))*depth;
+      float d=length((uv-center)*aspect);
+      float disk=1.-smoothstep(size*.38,size,d);
+      float pulse=.53+.47*sin(uTime*(.5+.11*depth)+index);
+      col+=vec3(1.,.64,.20)*disk*(.045+.17*pulse)/sqrt(depth);
+    }
+  }
+  float age=uTime-uClick.z;
+  col+=vec3(.24,.09,.012)*exp(-age*2.4-length((uv-uClick.xy)*aspect)*8.);
+  fragColor=vec4(col,1.);
+}`;
 
-const BTN = document.querySelector('.birthday-button__button');
-const SOUNDS = {
-  CHEER: new Audio(
-  'https://s3-us-west-2.amazonaws.com/s.cdpn.io/605876/cheer.mp3'),
-
-  MATCH: new Audio(
-  'https://s3-us-west-2.amazonaws.com/s.cdpn.io/605876/match-strike-trimmed.mp3'),
-
-  TUNE: new Audio(
-  'https://s3-us-west-2.amazonaws.com/s.cdpn.io/605876/happy-birthday-trimmed.mp3'),
-
-  ON: new Audio('https://assets.codepen.io/605876/switch-on.mp3'),
-  BLOW: new Audio(
-  'https://s3-us-west-2.amazonaws.com/s.cdpn.io/605876/blow-out.mp3'),
-
-  POP: new Audio(
-  'https://s3-us-west-2.amazonaws.com/s.cdpn.io/605876/pop-trimmed.mp3'),
-
-  HORN: new Audio(
-  'https://s3-us-west-2.amazonaws.com/s.cdpn.io/605876/horn.mp3') };
-
-
-
-const EYES = document.querySelector('.cake__eyes');
-const BLINK = eyes => {
-  gsap.set(eyes, { scaleY: 1 });
-  if (eyes.BLINK_TL) eyes.BLINK_TL.kill();
-  eyes.BLINK_TL = new gsap.timeline({
-    delay: Math.floor(Math.random() * 4) + 1,
-    onComplete: () => BLINK(eyes) });
-
-  eyes.BLINK_TL.to(eyes, {
-    duration: 0.05,
-    transformOrigin: '50% 50%',
-    scaleY: 0,
-    yoyo: true,
-    repeat: 1 });
-
-};
-BLINK(EYES);
-
-const FROSTING_TL = () =>
-timeline().
-to(
-'#frosting',
-{
-  scaleX: 1.015,
-  duration: 0.25 },
-
-0).
-
-to(
-'#frosting',
-{
-  scaleY: 1,
-  duration: 1 },
-
-0).
-
-to(
-'#frosting',
-{
-  duration: 1,
-  morphSVG: '.cake__frosting--end' },
-
-0);
-
-// Extract to sprinkle
-const SPRINKLES_TL = () =>
-timeline().to('.cake__sprinkle', { scale: 1, duration: 0.06, stagger: 0.02 });
-// Extract out to your own timeline
-const SPIN_TL = () =>
-timeline().
-set('.cake__frosting-patch', { display: 'block' }).
-to(
-['.cake__frosting--duplicate', '.cake__sprinkles--duplicate'],
-{ x: 0, duration: 1 },
-0).
-
-to(
-['.cake__frosting--start', '.cake__sprinkles--initial'],
-{ x: 65, duration: 1 },
-0).
-
-to('.cake__face', { duration: 1, x: -48.82 }, 0);
-
-const flickerSpeed = 0.1;
-const FLICKER_TL = timeline().
-to('.candle__flame-outer', {
-  duration: flickerSpeed,
-  repeat: -1,
-  yoyo: true,
-  morphSVG: '#flame-outer' }).
-
-to(
-'.candle__flame-inner',
-{
-  duration: flickerSpeed,
-  repeat: -1,
-  yoyo: true,
-  morphSVG: '#flame-inner' },
-
-0);
-
-
-const SHAKE_TL = () =>
-timeline({ delay: 0.5 }).
-set('.cake__face', { display: 'none' }).
-set('.cake__face--straining', { display: 'block' }).
-to(
-'.birthday-button',
-{
-  onComplete: () => {
-    set('.cake__face--straining', { display: 'none' });
-    set('.cake__face', { display: 'block' });
+const canvas=document.querySelector('#confetti');
+const particlesCtx=canvas.getContext('2d');
+const particles=[];
+const colors=['#fbbf24','#ffe9aa','#ec4899','#c98a2d','#fff5d7'];
+function burst(state){
+  if(reduced.matches) particles.length=0;
+  const angleOffset=Math.random()*Math.PI*2;
+  for(let i=0;i<74;i++){
+    const angle=angleOffset+i*2.399963;
+    const speed=.16+Math.random()*.55;
+    const vx=Math.cos(angle)*speed, vy=Math.sin(angle)*speed;
+    const offset=reduced.matches?.23:0;
+    particles.push({
+      x:state.click[0]+vx*offset,y:1-state.click[1]+vy*offset,vx,vy,
+      rotation:angle,spin:(Math.random()-.5)*19,phase:i,
+      life:1.25+Math.random()*1.5,color:colors[i%colors.length],spark:i%3===0
+    });
+  }
+  if(particles.length>370) particles.splice(0,particles.length-370);
+}
+createScene({
+  surface:document.querySelector('#atmosphere'),input:document.body,sources:[source],activate:burst,
+  update(state,dt){
+    fitCanvas(canvas);
+    const w=canvas.width,h=canvas.height;
+    particlesCtx.clearRect(0,0,w,h);
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i];
+      p.life-=dt;
+      if(p.life<=0||p.y>1.15){particles.splice(i,1);continue;}
+      const drag=Math.exp(-1.7*dt);
+      p.vx*=drag;
+      p.vy=p.vy*drag+dt*.64;
+      p.x+=p.vx*dt;
+      p.y+=p.vy*dt;
+      p.rotation+=p.spin*dt;
+      const size=Math.max(w,h)/215;
+      particlesCtx.save();
+      particlesCtx.globalAlpha=clamp(p.life*2);
+      particlesCtx.translate(p.x*w,p.y*h);
+      particlesCtx.rotate(p.rotation);
+      particlesCtx.scale(Math.cos(p.rotation*1.6+p.phase)*.88+.12,1);
+      particlesCtx.fillStyle=p.color;
+      if(p.spark){
+        particlesCtx.shadowColor=p.color;
+        particlesCtx.shadowBlur=size*1.5;
+        particlesCtx.fillRect(-size*.15,-size*.8,size*.3,size*1.6);
+      }else{
+        const metal=particlesCtx.createLinearGradient(-size,0,size,0);
+        metal.addColorStop(0,'#634315');
+        metal.addColorStop(.55,p.color);
+        metal.addColorStop(1,'#fff0bd');
+        particlesCtx.fillStyle=metal;
+        particlesCtx.fillRect(-size,-size*.46,2*size,size*.92);
+      }
+      particlesCtx.restore();
+    }
   },
-  x: 1,
-  y: 1,
-  repeat: 13,
-  duration: 0.1 },
-
-0).
-
-to(
-'.cake__candle',
-{
-  onComplete: () => {
-    FLICKER_TL.play();
-  },
-  onStart: () => {
-    SOUNDS.POP.play();
-    delayedCall(0.2, () => SOUNDS.POP.play());
-    delayedCall(0.4, () => SOUNDS.POP.play());
-  },
-  ease: 'Elastic.easeOut',
-  duration: 0.2,
-  stagger: 0.2,
-  scaleY: 1 },
-
-0.2);
-
-const FLAME_TL = () =>
-timeline({}).
-to('.cake__candle', { '--flame': 1, stagger: 0.2, duration: 0.1 }).
-to('body', { '--flame': 1, '--lightness': 5, duration: 0.2, delay: 0.2 });
-const LIGHTS_OUT = () =>
-timeline().to('body', {
-  onStart: () => SOUNDS.BLOW.play(),
-  delay: 0.5,
-  '--lightness': 0,
-  duration: 0.1,
-  '--glow-saturation': 0,
-  '--glow-lightness': 0,
-  '--glow-alpha': 1,
-  '--transparency-alpha': 1 });
-
-
-const RESET = () => {
-  set('.char', {
-    '--hue': () => Math.random() * 360,
-    '--char-sat': 0,
-    '--char-light': 0,
-    x: 0,
-    y: 0,
-    opacity: 1 });
-
-  set('body', {
-    '--frosting-hue': Math.random() * 360,
-    '--glow-saturation': 50,
-    '--glow-lightness': 35,
-    '--glow-alpha': 0.4,
-    '--transparency-alpha': 0,
-    '--flame': 0 });
-
-  set('.cake__candle', { '--flame': 0 });
-  to('body', {
-    '--lightness': 50,
-    duration: 0.25 });
-
-  set('.cake__frosting--end', { opacity: 0 });
-  set('#frosting', {
-    transformOrigin: '50% 10%',
-    scaleX: 0,
-    scaleY: 0 });
-
-  set('.cake__frosting-patch', { display: 'none' });
-  set(['.cake__frosting--duplicate', '.cake__sprinkles--duplicate'], { x: -65 });
-  set('.cake__face', { x: -110 });
-  set('.cake__face--straining', { display: 'none' });
-  set('.cake__sprinkle', {
-    '--sprinkle-hue': () => Math.random() * 360,
-    scale: 0,
-    transformOrigin: '50% 50%' });
-
-  set('.birthday-button', { scale: 0.6, x: 0, y: 0 });
-  set('.birthday-button__cake', { display: 'none' });
-  set('.cake__candle', { scaleY: 0, transformOrigin: '50% 100%' });
-};
-RESET();
-const MASTER_TL = timeline({
-  onStart: () => {
-    SOUNDS.ON.play();
-  },
-  onComplete: () => {
-    delayedCall(2, RESET);
-    BTN.removeAttribute('disabled');
-  },
-  paused: true }).
-
-set('.birthday-button__cake', { display: 'block' }).
-to('.birthday-button', {
-  onStart: () => SOUNDS.CHEER.play(),
-  scale: 1,
-  duration: 0.2 }).
-
-to('.char', { '--char-sat': 70, '--char-light': 65, duration: 0.2 }, 0).
-to('.char', {
-  onStart: () => SOUNDS.HORN.play(),
-  delay: 0.75,
-  y: () => gsap.utils.random(-100, -200),
-  x: () => gsap.utils.random(-50, 50),
-  duration: () => gsap.utils.random(0.5, 1) }).
-
-to('.char', { opacity: 0, duration: 0.25 }, '>-0.5').
-add(FROSTING_TL()).
-add(SPRINKLES_TL()).
-add(SPIN_TL()).
-add(SHAKE_TL()).
-add(FLAME_TL(), 'FLAME_ON').
-add(LIGHTS_OUT(), 'LIGHTS_OUT');
-
-SOUNDS.TUNE.onended = SOUNDS.MATCH.onended = () => MASTER_TL.play();
-MASTER_TL.addPause('FLAME_ON', () => SOUNDS.MATCH.play());
-MASTER_TL.addPause('LIGHTS_OUT', () => SOUNDS.TUNE.play());
-BTN.addEventListener('click', () => {
-  BTN.setAttribute('disabled', true);
-  MASTER_TL.restart();
+  fallback(ctx,w,h,state){
+    ctx.fillStyle='#08060c';ctx.fillRect(0,0,w,h);
+    glow(ctx,w*.53,h*.55,Math.max(w,h)*.58,'#6724458c');
+    for(let i=0;i<30;i++){
+      const depth=1+Math.floor(i/10);
+      const x=((i*71%97)/97+(state.pointer[0]-.5)*.044*depth)*w;
+      const y=((i*31%93)/93-(state.pointer[1]-.5)*.044*depth)*h;
+      const opacity=.10+.09*Math.sin(state.time*.8+i);
+      glow(ctx,x,y,h*(.011+.01*(i%4))*depth,'rgba(251,191,36,'+opacity+')');
+    }
+  }
 });
-
-SOUNDS.TUNE.muted = SOUNDS.MATCH.muted = SOUNDS.HORN.muted = SOUNDS.POP.muted = SOUNDS.CHEER.muted = SOUNDS.BLOW.muted = SOUNDS.ON.muted = true;
-
-const toggleAudio = () => {
-  SOUNDS.TUNE.muted = SOUNDS.MATCH.muted = SOUNDS.POP.muted = SOUNDS.HORN.muted = SOUNDS.CHEER.muted = SOUNDS.BLOW.muted = SOUNDS.ON.muted = !SOUNDS.
-  BLOW.muted;
-};
-
-document.querySelector('#volume').addEventListener('input', toggleAudio);
+const button=document.querySelector('#open');
+button.addEventListener('click',()=>{
+  const open=document.querySelector('#card').classList.toggle('open');
+  button.setAttribute('aria-expanded',String(open));
+  document.querySelector('#message').setAttribute('aria-hidden',String(!open));
+  button.textContent=open?'Fechar cartão':'Abrir cartão';
+});
