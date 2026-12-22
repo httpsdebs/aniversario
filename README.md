@@ -9,6 +9,10 @@
 Festa interativa em tela cheia com efeitos sonoros.<br>
 Toque nas velas para apagá-las e acompanhe os fogos.
 
+## Interação
+
+Toque nas velas ou ative o microfone para apagá-las com um sopro. Estoure os balões para soltar partículas enquanto os fogos continuam ao fundo.
+
 ## Tecnologias
 
 JavaScript, GLSL, Canvas.
