@@ -25,7 +25,10 @@ const clamp = (n, min=0, max=1) => Math.min(max, Math.max(min, n));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 function fitCanvas(canvas, bounds=canvas) {
-  const ratio = Math.min(devicePixelRatio || 1, 2);
+  // Keep the foreground sharp; only the diffuse sky uses a smaller buffer.
+  const pixels = Math.max(1, bounds.clientWidth * bounds.clientHeight);
+  const budget = bounds === canvas ? 1500000 : 175000;
+  const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(budget / pixels));
   const width = Math.max(1, Math.round(bounds.clientWidth * ratio));
   const height = Math.max(1, Math.round(bounds.clientHeight * ratio));
   if (canvas.width !== width || canvas.height !== height) {

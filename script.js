@@ -119,11 +119,12 @@ function soundEffect(frequency,seconds,volume,kind){
 }
 
 function addSparks(x,y,color,count,type='firework'){
+  const aspect=canvas.clientHeight/Math.max(1,canvas.clientWidth);
   for(let i=0;i<count;i++){
     const angle=type==='firework'?i*2.399963:Math.random()*Math.PI*2;
     const shell=type==='firework'?Math.sqrt(1-(2*(i+.5)/count-1)**2):1;
     const speed=type==='firework'?shell*(.23+Math.random()*.17):.12+Math.random()*.45;
-    const vx=Math.cos(angle)*speed*canvas.clientHeight/Math.max(1,canvas.clientWidth);
+    const vx=Math.cos(angle)*speed*aspect;
     const vy=y<.02&&type!=='firework'? .19+Math.random()*.4:Math.sin(angle)*speed;
     const offset=reduced.matches?.28:0;
     const life=.68+Math.random()*(type==='firework'?.85:2);
@@ -228,7 +229,8 @@ function moveBalloons(w,h){
     const x=clamp(lane+sway-size/2,0,w-size);
     const y=reduced.matches?h*(.08+Math.floor(i/2)*.17):h+28-progress*(h+190);
     button.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+sway*.52+'deg)';
-    button.tabIndex=y>=0&&y<h-size?0:-1;
+    const tabIndex=y>=0&&y<h-size?0:-1;
+    if(button.tabIndex!==tabIndex) button.tabIndex=tabIndex;
   });
 }
 function drawFireworks(state,dt){
@@ -269,11 +271,12 @@ function drawFireworks(state,dt){
       rockets.splice(i,1);
     }
   }
+  const shellDrag=Math.exp(-2.1*dt), confettiDrag=Math.exp(-1.4*dt);
   for(let i=sparks.length-1;i>=0;i--){
     const p=sparks[i], firework=p.type==='firework';
     p.life-=dt;
     if(p.life<=0||p.y>1.25){sparks.splice(i,1);continue;}
-    const drag=Math.exp(-(firework?2.1:1.4)*dt);
+    const drag=firework?shellDrag:confettiDrag;
     p.vx*=drag;
     p.vy=p.vy*drag+dt*(firework?.19:.48);
     p.x+=p.vx*dt;
