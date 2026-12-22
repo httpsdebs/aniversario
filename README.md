@@ -1,16 +1,27 @@
-# Festa de aniversário
+![Feliz aniversário — Velas, bolo e fogos de artifício](./assets/cover.svg)
 
-Festa em tela cheia com shader, fogos e velas interativas.
+# Feliz aniversário
+
+**[Demonstração ao vivo (GitHub Pages)](https://httpsdebs.github.io/aniversario/)**
+
+## O que é
+
+Festa interativa em tela cheia com efeitos sonoros.<br>
+Toque nas velas para apagá-las e acompanhe os fogos.
+
+## Tecnologias
+
+JavaScript, GLSL, Canvas.
+
+## Execução local
+
+Na raiz do repositório, execute `python3 -m http.server 8000` e abra [localhost:8000](http://localhost:8000/).
 
 ## O que faz
 
 - Apaga velas por toque ou pelo botão de assoprar.
 - Desenha fogos, fumaça, serpentinas e confetes em Canvas.
 - Reduz movimento conforme a preferência do navegador.
-
-**Tecnologias** · JavaScript, GLSL ES e Canvas 2D
-
-**Como abrir ou rodar** · Abra [index.html](index.html) no navegador.
 
 **Fontes e créditos** · Saudação, bolo e efeitos sonoros baseados na primeira versão do projeto.
 
